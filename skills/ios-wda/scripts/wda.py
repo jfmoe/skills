@@ -74,6 +74,10 @@ def pid_alive(name):
         return None
     pid = int(path.read_text())
     try:
+        # A child that already exited stays a zombie, and kill(0) still succeeds, until it is reaped.
+        with contextlib.suppress(ChildProcessError):
+            if os.waitpid(pid, os.WNOHANG)[0]:
+                raise ProcessLookupError
         os.kill(pid, 0)
         return pid
     except ProcessLookupError:
