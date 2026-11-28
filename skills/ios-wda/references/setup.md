@@ -40,6 +40,7 @@
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
+| `start` 报 `configured device … not connected` | 配置里的设备没连上；报错会列出当前已连接的设备 | 要用的就是配置里的设备：按下一行处理。要改用已连接的设备：`setup --udid <UDID>`，再 `start` |
 | doctor 显示 `usb: not visible`，或 devices 显示 `unavailable` | 没插线、设备锁屏太久进入了休眠，或者设备还没信任这台 Mac | 让用户插线、解锁、点信任，然后运行 `start` |
 | `start` 或自动恢复时报 `runner not ready (runner exited)` | runner 启动后又退出了 | 看报错里附带的日志末尾，按下面几行处理 |
 | `start` 或自动恢复时报 `runner not ready (runner still running but not serving)` | xcodebuild 进程还在，但服务一直没起来，常见于设备锁屏或者在等信任 | 让用户解锁，并看设备上有没有弹窗，然后 `stop` 再 `start`。也可以用 `start --timeout 300` 多等一会儿 |

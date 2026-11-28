@@ -255,6 +255,17 @@ def spawn(name, argv):
     (HOME / f"{name}.pid").write_text(str(p.pid))
 
 
+def require_device(udid):
+    """Fail now rather than let xcodebuild wait for a device that is not connected."""
+    connected = [d for d in list_devices() if d.get("connectionProperties", {}).get("tunnelState") == "connected"]
+    if any(d["hardwareProperties"].get("udid") == udid for d in connected):
+        return
+    hint = ("connected: " + "; ".join(f"{d.get('deviceProperties', {}).get('name')} | {d['hardwareProperties'].get('udid')}"
+                                      for d in connected) + "\nto use one: setup --udid <UDID>") if connected else \
+        "no device connected; plug in, unlock, trust"
+    die(f"configured device {udid} not connected\n{hint}")
+
+
 def ensure_ready(timeout):
     """Start whatever is missing (forward, runner) and wait until WDA answers."""
     c = config()
@@ -268,6 +279,7 @@ def ensure_ready(timeout):
         if not (HOME / "build.json").is_file():
             die("no build; run: setup")
         if not pid_alive("runner"):
+            require_device(c["udid"])
             spawn("runner", xcodebuild(c, "test-without-building"))
         deadline = time.time() + timeout
         while not wda_status(c["port"]):
