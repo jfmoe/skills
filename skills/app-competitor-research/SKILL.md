@@ -55,7 +55,7 @@ research/
 设备和工具逐项核对：
 - 每台设备：自动锁定设为"永不"，接上电源，已解锁，App 已安装；睡眠专注模式和定时自动化不会在调研时段打开飞行模式或锁屏（夜间开着的调研会被它们打断）；
 - `wda status` 输出 `ready`、`unlocked`，设备型号正确；
-- 执行方能加载 `ios-wda` 技能；执行方是 Codex 时，主导方运行在 herdr-core 的终端里，在调研仓库启动的 `codex --no-daemon` 试探终端能上报状态（见[协调执行方](references/orchestration.md)）；
+- 执行方能加载 `ios-wda` 技能；执行方是 Codex 时，主导方运行在 herdr-core 的终端里，`jq` 可用，在调研仓库用 `start-worker.sh` 启动的 `codex --no-daemon` 试探终端能上报状态（见[协调执行方](references/orchestration.md)）；
 - 记下执行方的额度剩余，额度少时提前告知用户。
 
 **完成标准**：以上每一项都有明确结论。用户需要做的事，一次性列给用户。

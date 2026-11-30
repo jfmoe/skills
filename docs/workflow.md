@@ -72,7 +72,7 @@
 | `commit-message` | 本仓库，Original | 提交如何拆分、提交信息怎么写 |
 | `audit-code-simplifications` | 本仓库，Fork | 审查存量代码的简化机会。不在每张票的路径上，在规格之间按需使用，候选项经提问和设计进入新规格 |
 | `grilling`、`domain-modeling`、`to-spec`、`to-tickets`、`implement`、`tdd`、`code-review`、`retro` | 第三方，`mattpocock/skills` | 流程各阶段的具体做法 |
-| `hc --skill` | 随 herdr-core 安装的手册，不是 skill | 启动、等待、读取和清理终端的用法；架构师开工前读 |
+| `hc --skill` | 随 herdr-core 安装的手册，不是 skill | 启动、等待、读取和清理终端的用法；架构师启动和等待工人改用 `herdr-architect` 的 `scripts/` |
 
 第三方 skill 不在本仓库修改。本流程对它们的调整都写在 `herdr-architect` 和实施说明里，例如“先提交再运行 `code-review`”和“评审时额外加入哪些规范来源”。
 
@@ -128,6 +128,7 @@
 | --- | --- |
 | 调度顺序、架构师的做法、票的大小、小票流程、规格收尾步骤 | `skills/herdr-architect/SKILL.md` |
 | 工人每张票都要知道的事 | `skills/herdr-architect/implement-brief.md` |
+| 启动工人、等待工人的做法 | `skills/herdr-architect/scripts/`，改完复制到 `app-competitor-research/scripts/`（`npm test` 检查两份一致） |
 | 实施原则 | `skills/ub-mode/SKILL.md`，并在 `registry/upstream/ub-mode/meta.yaml` 的 `notes` 里记下与上游的差异 |
 | 测试分层和测试质量 | `skills/test-layers/SKILL.md`；审查整个套件的流程和异味表在 `references/review.md` |
 | 提交拆分和提交信息 | `skills/commit-message/SKILL.md`；原则卡 Practice 一节的两行要保持一致 |
