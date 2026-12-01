@@ -16,6 +16,6 @@ notes: |
     and there is no coverage goal. Upstream's "cover the uncovered" and
     "reduce CRAP by testing" pushed toward tests written for the number.
   - Practice lost Keep a Log, Guard the Context Window, Worktree Cleanup, and
-    Commit and Push; herdr-architect and commit-message own those. It keeps
+    Commit and Push; rex-architect and commit-message own those. It keeps
     one rule: structural and behavioral change in separate commits.
   The MIT license is retained.

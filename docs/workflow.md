@@ -16,8 +16,8 @@
 
 | 角色 | 是谁 | 负责 |
 | --- | --- | --- |
-| 架构师 | 调用 `herdr-architect` 的会话 | 设计、裁定、评审、合入、关票、回顾 |
-| 工人 | 架构师用 `hc` 按票启动的终端里的 Agent，种类不限，须上报 OSC 7501 状态 | 实现、修正、跑检查、查证 |
+| 架构师 | 调用 `rex-architect` 的会话 | 设计、裁定、评审、合入、关票、回顾 |
+| 工人 | 架构师按票用 `workers.sh` 在 Rex 里启动的终端中的 Agent，种类不限，须上报 OSC 7501 状态 | 实现、修正、跑检查、查证 |
 | 顾问 | 用户要求时加入的 Agent，通常是与架构师不同的模型；可选 | 设计阶段基于同一份前提独立出一份方案，由架构师取舍 |
 | 评审者 | 规格有多张票时，规格收尾的 `code-review` 启动的两个 subagent | 分别按规范和规格评审整个规格的 diff |
 
@@ -41,7 +41,7 @@
   code-review          规范来源：项目规范 + 原则卡 + test-layers
   [fix / test]         改变行为或测试预期值的评审修正（可选）
   [refactor]           纯结构的评审修正（可选）
-  整理提交             超过 3 个时合并同类提交，只改写本票尚未推送的提交
+  整理提交             明显超过 3 个时可合并同类提交（只改写本票尚未推送的），或在汇报里说明
   → 架构师自己核对 diff（不开 subagent 评审）、合入、关票
 
 规格收尾（架构师）
@@ -66,15 +66,14 @@
 
 | skill | 来源 | 在流程中的职责 |
 | --- | --- | --- |
-| `herdr-architect` | 本仓库，Original | 整条流程的调度规则，以及发给工人的实施说明模板 |
+| `rex-architect` | 本仓库，Original | 整条流程的调度规则，以及发给工人的实施说明模板；工人跑在 Rex 上，工人终端的全部操作由 `scripts/workers.sh` 完成 |
 | `ub-mode` | 本仓库，Fork（上游 `unclebob/ub-mode`） | 原则卡：写给实施者的工程原则，也是评审的规范来源 |
 | `test-layers` | 本仓库，Original | 测试放在哪一层、怎样的测试值得写；也是评审的规范来源 |
 | `commit-message` | 本仓库，Original | 提交如何拆分、提交信息怎么写 |
 | `audit-code-simplifications` | 本仓库，Fork | 审查存量代码的简化机会。不在每张票的路径上，在规格之间按需使用，候选项经提问和设计进入新规格 |
 | `grilling`、`domain-modeling`、`to-spec`、`to-tickets`、`implement`、`tdd`、`code-review`、`retro` | 第三方，`mattpocock/skills` | 流程各阶段的具体做法 |
-| `hc --skill` | 随 herdr-core 安装的手册，不是 skill | 启动、等待、读取和清理终端的用法；架构师启动和等待工人改用 `herdr-architect` 的 `scripts/` |
 
-第三方 skill 不在本仓库修改。本流程对它们的调整都写在 `herdr-architect` 和实施说明里，例如“先提交再运行 `code-review`”和“评审时额外加入哪些规范来源”。
+第三方 skill 不在本仓库修改。本流程对它们的调整都写在 `rex-architect` 和实施说明里，例如“先提交再运行 `code-review`”和“评审时额外加入哪些规范来源”。
 
 ### 同一类问题由谁管
 
@@ -106,7 +105,7 @@
 1. 安装本仓库的 skill 到全局（Codex 等共用 `~/.agents/skills`，Claude Code 的目录链接到它）：
 
    ```bash
-   for s in herdr-architect ub-mode test-layers commit-message audit-code-simplifications; do
+   for s in rex-architect ub-mode test-layers commit-message audit-code-simplifications; do
      npx skills add ~/Coder/skills -g -a codex claude-code --skill "$s" -y
    done
    ```
@@ -118,7 +117,7 @@
 
 3. 每个项目运行一次 `setup-matt-pocock-skills`，生成 `docs/agents/issue-tracker.md` 等文件。
 
-4. 安装 Herdr app（`curl -fsSL https://releases.herdr.dev/app/install.sh | sh`，没有 herdr-core 时一并安装），在它的终端里启动会话（`$HC_TERMINAL_ID` 已设置），调用 `/herdr-architect`，用自然语言说明规格或想法。
+4. 在 Rex 的终端里启动会话（`$REX_BLOCK` 已设置），调用 `/rex-architect`，然后用自然语言说明规格或想法。
 
 ## 维护
 
@@ -126,9 +125,9 @@
 
 | 想改的东西 | 改哪里 |
 | --- | --- |
-| 调度顺序、架构师的做法、票的大小、小票流程、规格收尾步骤 | `skills/herdr-architect/SKILL.md` |
-| 工人每张票都要知道的事 | `skills/herdr-architect/implement-brief.md` |
-| 启动工人、等待工人的做法 | `skills/herdr-architect/scripts/`，改完复制到 `app-competitor-research/scripts/`（`npm test` 检查两份一致） |
+| 调度顺序、架构师的做法、票的大小、小票流程、规格收尾步骤 | `skills/rex-architect/SKILL.md`；顾问的做法在同目录的 `advisor.md` |
+| 工人每张票都要知道的事 | `skills/rex-architect/implement-brief.md` |
+| 启动工人、等待工人的做法 | `skills/rex-architect/scripts/workers.sh`，改完复制到 `app-competitor-research/scripts/`（`npm test` 检查两份一致）。它的测试 `test/rex-workers.test.mjs` 只在 Rex 终端里运行 |
 | 实施原则 | `skills/ub-mode/SKILL.md`，并在 `registry/upstream/ub-mode/meta.yaml` 的 `notes` 里记下与上游的差异 |
 | 测试分层和测试质量 | `skills/test-layers/SKILL.md`；审查整个套件的流程和异味表在 `references/review.md` |
 | 提交拆分和提交信息 | `skills/commit-message/SKILL.md`；原则卡 Practice 一节的两行要保持一致 |
@@ -143,15 +142,15 @@
 ### 跟进上游
 
 - **`ub-mode`**：与上游的差异集中在三处：开头的读者说明、Optional Metrics 一节、Practice 一节，其余逐字相同。上游更新时按 `manage-skills` 的三方比较流程处理，对照 `registry/upstream/ub-mode/SKILL.md.orig`。
-- **`mattpocock/skills`**：随插件更新。更新后检查 `herdr-architect` 依赖的几处是否还成立：`code-review` 的规范来源由调用者列出；`tdd` 把重构留给评审阶段；`to-spec` 的规格模板包含 Testing Decisions。
+- **`mattpocock/skills`**：随插件更新。更新后检查 `rex-architect` 依赖的几处是否还成立：`code-review` 的规范来源由调用者列出；`tdd` 把重构留给评审阶段；`to-spec` 的规格模板包含 Testing Decisions。
 
 ### 纠偏和回顾产出的去向
 
-架构师在实施中纠偏、在规格收尾时回顾，都只提出修改方案，写进调度目录的 `architect/corrections.md`，由用户裁定。用户认可后，项目内的修改由架构师落实并单独提交；`herdr-architect` 模板、原则卡等 skill 的修改由用户在本仓库做，架构师不改安装目录里的副本。
+架构师在实施中纠偏、在规格收尾时回顾，都只提出修改方案，写进本次运行目录（`.local/architect/<日期>-<短名>/`）的 `corrections.md`，由用户裁定。用户认可后，项目内的修改由架构师落实并单独提交；`rex-architect` 的模板、原则卡等 skill 的修改由用户在本仓库做，架构师不改安装目录里的副本。
 
 ## 已知限制
 
-- 等待工人完全依赖 Agent 通过 OSC 7501 上报的状态。已实测 Claude Code 2.1.332 和 Codex 0.172 都会上报一轮的结束，Claude Code 停在权限弹窗时上报 `blocked`；Codex 的 `blocked` 尚未实测。
+- 等待工人完全依赖 Agent 自己通过 OSC 7501 上报的状态，不需要额外的 hook。已实测 Claude Code 2.1.332 和 Codex 0.172 都会上报一轮的结束，Claude Code 停在权限弹窗时上报 `blocked`；Codex 一轮当中的权限弹窗是否上报 `blocked` 尚未实测。在 Rex 中，Claude Code 启动后报 `idle`、信任弹窗报 `blocked`、Esc 中断后报 `idle`；Codex 启动时先报几秒 `working` 再报 `idle`。Codex 0.172 的信任、hooks 审查等启动弹窗不上报任何状态，`workers.sh` 靠超时后读屏幕处理，`answer` 以屏幕变化判断弹窗已答；较新的 Codex 把启动弹窗报在子记录上（如 `id=startup/trust`），`workers.sh` 也按 `blocked` 处理。Codex 以 `-c features.hooks=false` 启动时会先弹出一个 daemon 设置弹窗，工人不要这样启动。
 - 工人需要读取工作目录之外的原则卡和 `test-layers` 文件。Claude Code 可以；其他种类的 Agent 是否受沙箱限制尚未实测。
 - 原则卡的描述会让它在任何实施或改代码的场景下被加载，不限于本流程。
 - “结构与行为分开提交”这条规则同时写在 `commit-message`、原则卡和实施说明里，修改时要一并更新。

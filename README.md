@@ -21,7 +21,7 @@ Unmodified third-party skills are installed directly from their upstream source 
 
 ## Development workflow
 
-`docs/workflow.md` explains how `herdr-architect`, `ub-mode`, `test-layers`, and `commit-message` combine with the third-party engineering skills into one spec-to-merge workflow: principles, roles, installation, and maintenance.
+`docs/workflow.md` explains how `rex-architect`, `ub-mode`, `test-layers`, and `commit-message` combine with the third-party engineering skills into one spec-to-merge workflow: principles, roles, installation, and maintenance.
 
 ## Validation
 

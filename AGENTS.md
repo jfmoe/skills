@@ -18,7 +18,7 @@ Recording, editing, finding, and promoting prompts under `prompts/` are the `man
 
 ## Development workflow
 
-Before editing `herdr-architect`, `ub-mode`, `test-layers`, or `commit-message`, read `docs/workflow.md`: these skills share rules, and it says which file owns each one.
+Before editing `rex-architect`, `ub-mode`, `test-layers`, or `commit-message`, read `docs/workflow.md`: these skills share rules, and it says which file owns each one.
 
 ## Agent skills
 
