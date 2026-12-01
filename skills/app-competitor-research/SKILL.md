@@ -11,7 +11,7 @@ disable-model-invocation: true
 分工：
 
 - **主导方**（加载本技能的 agent）：负责规划、开工检查、R0 准备、编写任务书、派任务、审核、处理阻塞、和用户沟通。
-- **执行方**：加载 `ios-wda` 技能，按任务书操作真机，写事实文件。通常是主导方用 Herdr（herdr-core，命令 `hc`）启动的 Codex 终端，也可以是 subagent 或主导方自己。
+- **执行方**：加载 `ios-wda` 技能，按任务书操作真机，写事实文件。通常是主导方在 Rex 里启动的 Codex 终端，也可以是 subagent 或主导方自己。
 
 设备操作只走 `ios-wda`：读控件树、点击、各种手势、密码框输入、转屏、截图、录屏都由它完成。下文的 `wda` 指 ios-wda 技能里的命令。
 
@@ -55,7 +55,7 @@ research/
 设备和工具逐项核对：
 - 每台设备：自动锁定设为"永不"，接上电源，已解锁，App 已安装；睡眠专注模式和定时自动化不会在调研时段打开飞行模式或锁屏（夜间开着的调研会被它们打断）；
 - `wda status` 输出 `ready`、`unlocked`，设备型号正确；
-- 执行方能加载 `ios-wda` 技能；执行方是 Codex 时，主导方运行在 herdr-core 的终端里，`jq` 可用，在调研仓库用 `start-worker.sh` 启动的 `codex --no-daemon` 试探终端能上报状态（见[协调执行方](references/orchestration.md)）；
+- 执行方能加载 `ios-wda` 技能；执行方是 Codex 时，主导方运行在 Rex 的终端里，`jq` 可用，在调研仓库用 `workers.sh start` 启动的 `codex --no-daemon` 试探终端能上报状态（见[协调执行方](references/orchestration.md)）；
 - 记下执行方的额度剩余，额度少时提前告知用户。
 
 **完成标准**：以上每一项都有明确结论。用户需要做的事，一次性列给用户。
@@ -124,5 +124,5 @@ research/
 
 - [记录规范](references/conventions.md)：客观性、事实表格、文件组织与措辞、设备维度、证据。
 - [任务书](references/briefs.md)：R1、第二台设备对照与差异对照、R2 通用要求、各模块检查项、整理。
-- [协调执行方](references/orchestration.md)：`hc` 指令、执行方终端管理、阻塞处理、额度用尽、切换设备、本地测试服务。
+- [协调执行方](references/orchestration.md)：`workers.sh` 用法、执行方终端管理、阻塞处理、额度用尽、切换设备、本地测试服务。
 - [动效测量](references/motion.md)：录屏工具、精度与限制、测量规程、措辞。
