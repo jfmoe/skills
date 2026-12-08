@@ -29,7 +29,7 @@
 
 ## 日常维护
 
-- **免费团队 7 天过期**：免费团队的描述文件 7 天后过期，runner 会启动失败。重新运行 `wda setup`，再 `wda start`。
+- **免费团队 7 天过期**：免费团队的描述文件 7 天后过期，runner 会启动失败。重新运行 `wda setup`，再 `wda start`；重签后设备要重新信任开发者，见故障表。
 - **换设备**：运行 `wda setup --udid <新设备的 UDID>`，再 `wda start`。
 - **同时操作两台设备**：每台设备用一个单独的 `WDA_HOME` 和一组不同的端口。之后每次调用 `wda` 都带上对应的 `WDA_HOME`。
 - **升级 WDA**：运行 `wda setup --ref vX.Y.Z`。可用的 tag 用 `git ls-remote --tags https://github.com/appium/WebDriverAgent.git` 查。
@@ -40,8 +40,11 @@
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
-| `start` 报 `configured device … not connected` | 配置里的设备没连上；报错会列出当前已连接的设备 | 要用的就是配置里的设备：按下一行处理。要改用已连接的设备：`setup --udid <UDID>`，再 `start` |
+| `start` 报 `configured device … not connected` | 配置里的设备没连上；报错会列出当前已连接的设备 | 要用的就是配置里的设备：按下面两行处理。要改用已连接的设备：`setup --udid <UDID>`，再 `start` |
 | doctor 显示 `usb: not visible`，或 devices 显示 `unavailable` | 没插线、设备锁屏太久进入了休眠，或者设备还没信任这台 Mac | 让用户插线、解锁、点信任，然后运行 `start` |
+| 设备已插线、解锁并配对，devices 那一行却是 `disconnected`，`start` 报 `not connected` | Mac 与设备之间的 CoreDevice 隧道没有建立；插着线也会发生，隧道建好后也可能再次断开 | 运行 `xcrun devicectl device info details --device <UDID>` 建立隧道，再运行 `start`；再报 `not connected` 就重做一次 |
+| 报 `unable to find utility "devicectl"`，doctor 显示 `xcode: missing`，但 Xcode 已经装了 | `xcode-select` 指向的是 Command Line Tools，不是 Xcode | 让用户运行 `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`。不能改全局设置时，在 `wda` 命令前加 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` |
+| `status` 显示 `not ready (forward=up, runner=up)`，forward.log 反复出现 `device port 8100 refused` | 设备上的 runner 已经重新启动，但本机的转发还是之前起的，没有接上 | 运行 `stop`，再运行 `start` |
 | `start` 或自动恢复时报 `runner not ready (runner exited)` | runner 启动后又退出了 | 看报错里附带的日志末尾，按下面几行处理 |
 | `start` 或自动恢复时报 `runner not ready (runner still running but not serving)` | xcodebuild 进程还在，但服务一直没起来，常见于设备锁屏或者在等信任 | 让用户解锁，并看设备上有没有弹窗，然后 `stop` 再 `start`。也可以用 `start --timeout 300` 多等一会儿 |
 | `start` 或自动恢复时报 `forward exited` | 本机端口被占用，或者 usbmuxd 不可用 | 报错里会附上 forward.log。端口冲突就用 `setup --port N --mjpeg-port M` 换端口；不要杀掉不知道是谁的进程 |
@@ -52,8 +55,8 @@
 | 报 `requires a development team` 或 `No Account for Team` | Xcode 里没有登录账户，或者 Team ID 填错了 | 让用户在 Xcode 里登录；用 `teams` 核对 Team ID |
 | 报 `maximum number of apps for free development profiles` | 免费团队在这台设备上已经装满 3 个开发 App | 由用户决定删掉哪一个；或者沿用设备上已有 WDA 的 bundle ID |
 | 报 `bundle identifier cannot be registered` | 这个 bundle ID 已经被别的团队注册了 | 换成自己的 bundle ID |
-| 设备提示开发者不受信任或无法验证 | 这是第一次装这个开发者签名的 App | 在"VPN 与设备管理"里信任这个开发者，操作时设备要联网 |
-| 用了约 7 天后突然无法启动 | 免费团队的描述文件过期了 | 运行 `setup`，再运行 `start` |
+| 设备提示开发者不受信任或无法验证，或 `runner.log` 里有 `Developer App Certificate is not trusted` | 第一次装这个开发者签名的 App，或者刚用 `setup` 重签过 | 让用户在"设置 → 通用 → VPN 与设备管理"里信任这个开发者，操作时设备要联网，然后运行 `start` |
+| 用了约 7 天后突然无法启动，`runner.log` 里有 `This provisioning profile has expired` | 免费团队的描述文件过期了 | 运行 `setup`，再运行 `start`。`start` 报开发者证书不受信任时按上一行处理 |
 | 报 device support 或平台版本不匹配 | Xcode 版本比设备上的 iOS 旧 | 升级 Xcode |
 | `hold`、`doubletap` 之后 runner 退出，或 runner 每隔一分钟左右断开，`runner.log` 末尾是 `The connection was invalidated` | 设备上的 iOS 比 Xcode 带的 SDK 新：`xcrun xcodebuild -showsdks` 里没有设备的系统版本 | 升级 Xcode，再运行 `setup`、`start`。升级后仍可能偶尔退出，`start` 能恢复；恢复后先看画面，再决定要不要重发刚才的动作 |
 | `orient` 返回 `Unable To Rotate Device` | 当前界面不接受这个方向。iPhone 上只支持竖屏的系统"设置"App 也这样返回 | 不是工具故障，不能据此断定 App 不支持横屏。先进入支持横屏的界面（比如阅读器）再转 |
