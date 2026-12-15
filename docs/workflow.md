@@ -25,9 +25,9 @@
 
 ```text
 准备（架构师）
-  提问                 只问决定方案走向、需要用户拍板的问题（grilling、domain-modeling）
+  提问                 对齐真实意图与业务边界，记入调度记录；只问目标、范围和业务取舍（domain-modeling）
   [顾问]               用户指定时：架构师写下设计前提，与顾问各自出方案，再综合（可选）
-  设计                 呈现思路、行为变化、关键结构改动和放弃的备选；按第一性原理设计，讨论到用户认可；有顾问时列出两份方案的分歧
+  设计                 围绕真实意图按第一性原理设计，兼顾架构收口与效率；呈现方案与分歧，讨论到用户认可
   to-spec、to-tickets  用户手动调用；规格和票先写成本地草稿
   评审                 一个 subagent 对照认可的设计评审两份草稿，包括有没有该合并的票
   发布                 用户确认拆票方案后发布规格和票
@@ -71,7 +71,7 @@
 | `test-layers` | 本仓库，Original | 测试放在哪一层、怎样的测试值得写；也是评审的规范来源 |
 | `commit-message` | 本仓库，Original | 提交如何拆分、提交信息怎么写 |
 | `audit-code-simplifications` | 本仓库，Fork | 审查存量代码的简化机会。不在每张票的路径上，在规格之间按需使用，候选项经提问和设计进入新规格 |
-| `grilling`、`domain-modeling`、`to-spec`、`to-tickets`、`implement`、`tdd`、`code-review`、`retro` | 第三方，`mattpocock/skills` | 流程各阶段的具体做法 |
+| `domain-modeling`、`to-spec`、`to-tickets`、`implement`、`tdd`、`code-review`、`retro` | 第三方，`mattpocock/skills` | 流程各阶段的具体做法 |
 
 第三方 skill 不在本仓库修改。本流程对它们的调整都写在 `rex-architect` 和实施说明里，例如“先提交再运行 `code-review`”和“评审时额外加入哪些规范来源”。
 
