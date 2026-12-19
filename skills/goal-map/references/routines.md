@@ -13,6 +13,8 @@ Help the user decide what today is for, and warn early about what is coming.
    - Milestones and target dates within seven days of started LIFE projects (`linear milestone list --project <id>`), with their open issues and the work their names imply.
 2. Suggest at most three focus items for today, with a one-line reason each. Mention what is overdue, what is due in the next two days and needs preparing today, and any milestone the current pace will miss, with the gap (`语法基础 10-09 截止，还剩 5 课`).
 
+Before calling a learning or project issue stalled, check the user's source of truth for it (a course repo's NOTES.md, learning records, lesson files) against Linear. When the user has been working without logging, Linear lags: report the real progress and sync Linear instead of nagging about "untouched" issues. See [Syncing a course project](../SKILL.md#syncing-a-course-project).
+
 When none of these turns up anything, reply that there is nothing for today and stop.
 
 ## Evening check-in
@@ -25,6 +27,12 @@ Close the day's loop.
 When the list is empty, reply that there is nothing to check and stop.
 
 ## Weekly review (end of week)
+
+Evidence discipline:
+
+- Convert cycle timestamps to the user's timezone before printing dates; a UTC Sunday start can be local Monday. Do not copy date ranges from an earlier draft without checking the cycle itself.
+- Attribute habit check-ins by the date reported and the issue's declared week, not its current cycle: automatic rollover never turns an old habit issue into this week's issue. Missing check-ins mean unknown actual activity, not proven zero sessions.
+- Treat previous review and planning drafts as proposals, not completed mutations or fresh measurements. Read current objects and updates; discard proposals superseded by cancellation, replacement, or a changed course outline. Separate prepared learning material from explicit evidence of learning completion.
 
 Look back on the active LIFE cycle before it ends; its open issues will roll over. Gather evidence before judging:
 

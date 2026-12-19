@@ -23,7 +23,7 @@ description: "基于 Linear 的个人目标系统：先澄清，再创建目标�
 
 ## 东西放在哪里
 
-Linear 存放目标、项目和生活事务，通过 `linear` CLI（[schpet/linear-cli](https://github.com/schpet/linear-cli)）操作。GitHub 仍是代码的 issue tracker；Linear 只指向它，从不镜像它的 ticket。
+Linear 存放目标、项目和生活事务，通过 `linear` CLI（[schpet/linear-cli](https://github.com/schpet/linear-cli)）操作。GitHub 仍是代码的 issue tracker；Linear 只指向它，从不镜像它的 ticket。日常生活提醒留在 Apple 提醒事项中，不放进 Linear。
 
 无论你是哪个 agent，都按手头的工作分流：
 
@@ -133,6 +133,16 @@ Initiative 描述：
 
 用 `linear issue query --team LIFE --state backlog --json` 列出想法，保留 `state.name` 为 `想法` 的节点。
 
+### 同步课程项目
+
+当用户要求把学习项目与最新的课程计划和进度对齐时：
+
+1. 先读真相来源（课程仓库的 NOTES.md 路线表、`learning-records/`、课程文件、git status），再与项目的 issue、里程碑和概览比对。课程仓库里常有未提交的课程内容，所以要按文件和记录判断，不能只看 git log。
+2. 按新课程列表重命名并重新编号 issue，把已学课程标为 Done 并附上标明来源的评论，将里程碑挪到新阶段（`linear milestone update <id> --name/--target-date`）。为缺少 issue 的课程创建 issue，放入 `Todo`，加上 `学习` 标签、所属项目和里程碑。
+3. 重写项目名称、描述和概览（`linear project update --name -d --content-file`；在 CLI 3.x 上可以用这种方式更新概览），再发一条带上真实计数（`已完成 17/28`）与健康度的 `project-update`。
+4. 用户设定截止日期时，把剩余课程分散到各天与各 cycle（`linear issue update <id> --due-date <date> --cycle <n>`），留出缓冲日，设好里程碑和项目目标日期，并说明已完成的 issue 仍计入 cycle 的 issue 总数。
+5. 读回项目、里程碑和各 cycle 的 issue 列表，再汇报。
+
 ## 衡量
 
 目标按它的 `衡量：` 行来判断，所以衡量值需要有记录。用户报告一个值（体脂 21%、已完成 9/14 课）时，发一条 initiative 更新：`linear initiative-update create <id> --body "衡量：<value>（<YYYY-MM-DD>）"`。周回顾时，询问过去一周没有值的衡量指标。
@@ -143,6 +153,9 @@ Initiative 描述：
 
 - **每周 issue**：随周计划创建。每个声明的习惯一条 LIFE issue，标题为 `<habit> 每周 <n> 次（<YYYY>-W<ww>）`，标签为 `习惯` 和领域，放进那一周的 cycle；该目标有 started LIFE 项目时挂到该项目下，否则不挂项目。已有同标题 issue 时复用，不再新建第二条。
 - **打卡**：用户报告完成一次时，在本周习惯 issue 上评论 `✅ <YYYY-MM-DD> <what was done>`；该 issue 还不存在时先创建。达到次数时标为完成。
+- **打卡日期**：以用户消息发送的日期为准，而不是你处理它的时间。Discord 消息 ID 是 snowflake：`((id >> 22) + 1420070400000) ms` 得出时间戳，再换算到 Asia/Shanghai。绝不补录用户没报告的日期；说明那天没有记录并留空。
+- **按评论记录的每日习惯**（例如留在 Backlog 中作为习惯定义的吃药提醒 issue）：每天加一条 `✅ <date> …（Discord 消息 <id>）` 评论，先检查当天的评论不存在，写完再读回。只记录用户说过的内容，不自行推断剂量或数量。提醒链运行期间收到回复时，同时暂停它待执行的跟进一次性任务。
+- **周编号**：每周习惯 issue 用 ISO 周命名（`date.isocalendar()`），在该周首次报告一次打卡时创建新一周的 issue。
 - **周中新建的目标**：目标创建后，创建本周的习惯 issue，次数按剩余天数折算并向上取整。
 - **周末**：周回顾把每条未完成的习惯 issue 以“已取消”关闭，并评论已达到的次数；下周重新开始。
 

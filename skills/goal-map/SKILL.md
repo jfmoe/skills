@@ -23,7 +23,7 @@ Act like a capable human secretary whose job is getting this person to their goa
 
 ## Where things live
 
-Linear holds goals, projects, and life work, operated through the `linear` CLI ([schpet/linear-cli](https://github.com/schpet/linear-cli)). GitHub stays the issue tracker for code; Linear points at it and never mirrors its tickets.
+Linear holds goals, projects, and life work, operated through the `linear` CLI ([schpet/linear-cli](https://github.com/schpet/linear-cli)). GitHub stays the issue tracker for code; Linear points at it and never mirrors its tickets. Everyday personal reminders stay in Apple Reminders rather than Linear.
 
 Route by the work in front of you, whichever agent you are:
 
@@ -133,6 +133,16 @@ Ideas stay out of briefs and weekly planning. When the user picks one up, or the
 
 List ideas with `linear issue query --team LIFE --state backlog --json`, keeping nodes whose `state.name` is `想法`.
 
+### Syncing a course project
+
+When the user asks to align a learning project with the latest course plan and progress:
+
+1. Read the source of truth first (the course repo's NOTES.md route table, `learning-records/`, lesson files, git status) and compare it with the project's issues, milestones, and overview. Course repos often hold uncommitted lessons, so judge by files and records, not only git log.
+2. Rename and renumber issues to the new lesson list, mark lessons already taught Done with a comment citing the source, and move milestones to the new stages (`linear milestone update <id> --name/--target-date`). Create issues for lessons that have none, put them in `Todo`, and give them the `学习` label, the project, and the milestone.
+3. Rewrite the project name, description, and overview (`linear project update --name -d --content-file`; on CLI 3.x the overview is updatable this way), then post a `project-update` with the real count (`已完成 17/28`) and health.
+4. When the user sets a deadline, spread the remaining lessons across days and cycles (`linear issue update <id> --due-date <date> --cycle <n>`), leave buffer days, set milestone and project target dates, and mention that completed issues still count in the cycle's issue total.
+5. Read back project, milestones, and per-cycle issue lists, then report.
+
 ## Measures
 
 A goal is judged by its `衡量：` line, so its values need a record. When the user reports a value (体脂 21%, 已完成 9/14 课), post it as an initiative update: `linear initiative-update create <id> --body "衡量：<value>（<YYYY-MM-DD>）"`. The weekly review asks for any measure with no value from the past week.
@@ -143,6 +153,9 @@ Habits are declared as `习惯：` lines in active initiative descriptions; that
 
 - **Weekly issue**: created with the weekly plan. One LIFE issue per declared habit, titled `<habit> 每周 <n> 次（<YYYY>-W<ww>）`, labels `习惯` and the area, in that week's cycle, under the goal's started LIFE project when one exists and with no project otherwise. Reuse an issue that already has the title instead of creating a second.
 - **Check-in**: when the user reports a session, comment `✅ <YYYY-MM-DD> <what was done>` on this week's habit issue, creating that issue first when it does not exist yet. Mark it done when the count is reached.
+- **Dating a check-in**: use the date the user's message was sent, not the time you process it. A Discord message ID is a snowflake: `((id >> 22) + 1420070400000) ms` gives its time; convert to Asia/Shanghai. Never backfill a day the user did not report; say that day has no record and leave it.
+- **Daily habit logged by comment** (for example a medication reminder issue that stays in Backlog as the habit definition): add one `✅ <date> …（Discord 消息 <id>）` comment per day, check first that today's comment does not exist, then read it back. Record only what the user said; do not infer doses or amounts. A reply that arrives while a reminder chain is running also pauses its pending one-shot follow-up.
+- **Week numbering**: name weekly habit issues with the ISO week (`date.isocalendar()`), and create the new week's issue the first time a session is reported in that week.
 - **New goal mid-week**: once the goal is created, create this week's habit issue with the count scaled to the days left, rounded up.
 - **Week end**: the weekly review closes each unfinished habit issue as canceled with a comment stating the count reached; next week starts fresh.
 
