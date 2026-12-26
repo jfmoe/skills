@@ -67,6 +67,7 @@
 | skill | 来源 | 在流程中的职责 |
 | --- | --- | --- |
 | `rex-architect` | 本仓库，Original | 整条流程的调度规则，以及发给工人的实施说明模板；工人跑在 Rex 上，工人终端的全部操作由 `scripts/workers.sh` 完成 |
+| `rex-workers` | 本仓库，Original | 不走本流程规格、拆票、原则卡与强制评审门禁时的轻量 Rex 多终端编排（编码、查证、多模型对比或批处理），共用 `scripts/workers.sh` |
 | `ub-mode` | 本仓库，Fork（上游 `unclebob/ub-mode`） | 原则卡：写给实施者的工程原则，也是评审的规范来源 |
 | `test-layers` | 本仓库，Original | 测试放在哪一层、怎样的测试值得写；也是评审的规范来源 |
 | `commit-message` | 本仓库，Original | 提交如何拆分、提交信息怎么写 |
@@ -105,7 +106,7 @@
 1. 安装本仓库的 skill 到全局（Codex 等共用 `~/.agents/skills`，Claude Code 的目录链接到它）：
 
    ```bash
-   for s in rex-architect ub-mode test-layers commit-message audit-code-simplifications; do
+   for s in rex-architect rex-workers ub-mode test-layers commit-message audit-code-simplifications; do
      npx skills add ~/Coder/skills -g -a codex claude-code --skill "$s" -y
    done
    ```
@@ -126,8 +127,9 @@
 | 想改的东西 | 改哪里 |
 | --- | --- |
 | 调度顺序、架构师的做法、票的大小、小票流程、规格收尾步骤 | `skills/rex-architect/SKILL.md`；顾问的做法在同目录的 `advisor.md` |
+| 轻量多终端编排（无规格与强制评审门禁） | `skills/rex-workers/SKILL.md` |
 | 工人每张票都要知道的事 | `skills/rex-architect/implement-brief.md` |
-| 启动工人、等待工人的做法 | `skills/rex-architect/scripts/workers.sh`，改完复制到 `app-competitor-research/scripts/`（`npm test` 检查两份一致）。它的测试 `test/rex-workers.test.mjs` 只在 Rex 终端里运行 |
+| 启动工人、等待工人的做法 | `skills/rex-architect/scripts/workers.sh`，改完复制到 `rex-workers/scripts/` 和 `app-competitor-research/scripts/`（`npm test` 检查各份一致）。它的测试 `test/rex-workers.test.mjs` 只在 Rex 终端里运行 |
 | 实施原则 | `skills/ub-mode/SKILL.md`，并在 `registry/upstream/ub-mode/meta.yaml` 的 `notes` 里记下与上游的差异 |
 | 测试分层和测试质量 | `skills/test-layers/SKILL.md`；审查整个套件的流程和异味表在 `references/review.md` |
 | 提交拆分和提交信息 | `skills/commit-message/SKILL.md`；原则卡 Practice 一节的两行要保持一致 |
