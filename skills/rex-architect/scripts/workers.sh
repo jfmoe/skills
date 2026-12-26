@@ -61,6 +61,8 @@ registry() {
   fi
 }
 dir=$(registry)
+self=$(printf '%q' "$0")
+[ -n "${REX_ARCHITECT_DIR:-}" ] && self="REX_ARCHITECT_DIR=$(printf '%q' "$REX_ARCHITECT_DIR") $self"
 
 valid_name() { [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || die "bad worker name: $1"; }
 block_of() {
@@ -158,16 +160,17 @@ cmd_send() {
       sleep 0.5
       IFS=$'\t' read -r state key detail < <(observe "$b")
     done
-    [ "$state" = working ] && die "$name is still starting after ${ready_timeout}s. Read it with: workers.sh read $name"
+    [ "$state" = working ] && die "$name is still starting after ${ready_timeout}s. Read it with: $self read $name"
   fi
   case $state in
-    blocked) die "$name is blocked ($detail). Answer the dialog with: workers.sh answer $name <key...>" ;;
+    blocked) die "$name is blocked ($detail). Answer the dialog with: $self answer $name <key...>" ;;
     none)
       # A message typed into a dialog that shows no status would answer it.
       [ -n "$(ack_of "$name")" ] ||
-        die "$name has no status yet and may be showing a dialog. Read it with: workers.sh read $name; answer a dialog with: workers.sh answer $name <key...>"
+        die "$name has no status yet and may be showing a dialog. Read it with: $self read $name; answer a dialog with: $self answer $name <key...>"
       ;;
-    exit | gone) die "$name has ended ($detail). Read it with: workers.sh read $name" ;;
+    exit) die "$name has ended ($detail). Read it with: $self read $name; close it with: $self close $name" ;;
+    gone) die "$name has ended ($detail)." ;;
     unreachable) die "cannot reach $name: $detail" ;;
     working)
       # The agent queues the message; the stop of its current turn is reported as usual.
@@ -217,7 +220,7 @@ await_ready() {
         if [ $((SECONDS - blocked_since)) -ge "$grace" ]; then
           echo "$name is blocked before its first message ($detail), often a trust, sign-in or permission dialog:"
           screen "$b"
-          echo "Answer it with: workers.sh answer $name <key...>; the first message goes out once the agent is ready."
+          echo "Answer it with: $self answer $name <key...>; the first message goes out once the agent is ready."
           exit 1
         fi
         ;;
@@ -231,14 +234,14 @@ await_ready() {
     if [ "$state" = none ] && [ $((SECONDS - started)) -ge "$silent" ]; then
       echo "$name has reported no OSC 7501 status for ${silent}s. Its screen:"
       screen "$b"
-      echo "If the screen shows a dialog, answer it with: workers.sh answer $name <key...>; the first message goes out once the agent is ready."
-      echo "Otherwise this agent cannot be a worker; close it with: workers.sh close $name --force"
+      echo "If the screen shows a dialog, answer it with: $self answer $name <key...>; the first message goes out once the agent is ready."
+      echo "Otherwise this agent cannot be a worker; close it with: $self close $name --force"
       exit 1
     fi
     if [ $SECONDS -ge $deadline ]; then
       echo "$name is not ready after ${ready_timeout}s ($state). Its screen:"
       screen "$b"
-      echo "Close it with: workers.sh close $name --force"
+      echo "Close it with: $self close $name --force"
       exit 1
     fi
     sleep 0.5
@@ -258,7 +261,12 @@ cmd_start() {
     local old state _
     old=$(jq -r .block "$dir/$name.json")
     IFS=$'\t' read -r state _ < <(observe "$old")
-    [ "$state" = gone ] || die "worker $name already exists ($old, $state); close it first"
+    if [ "$state" != gone ]; then
+      if [ -f "$dir/$name.pending" ] && { [ "$state" = blocked ] || [ "$state" = none ]; }; then
+        die "worker $name is waiting at a startup dialog ($old, $state); answer it with: $self answer $name <key...>"
+      fi
+      die "worker $name already exists ($old, $state); close it first with: $self close $name$([ "$state" = working ] && echo ' --force')"
+    fi
     rm -f "$dir/$name.json" "$dir/$name.ack" "$dir/$name.last" "$dir/$name.pending"
   fi
 
@@ -304,6 +312,7 @@ cmd_wait() {
   in_progress() {
     [ ${#working[@]} -gt 0 ] && echo "Still working: ${working[*]}"
     [ ${#waiting[@]} -gt 0 ] && echo "Dialogs reported and not answered yet: ${waiting[*]} (answer them, unless the user has them)"
+    [ ${#unstarted[@]} -gt 0 ] && echo "Startup dialogs before first message: ${unstarted[*]} (answer with: $self answer <name> <key...>)"
     return 0
   }
   # An event that can end a wait: a status that is not working, removed records, an
@@ -346,7 +355,7 @@ cmd_wait() {
     local f name b state key detail ack
     # waiting: blocked and already reported. An answer moves it on, so it keeps the wait
     # going like a working worker.
-    local new=() working=() waiting=() settled=() unreachable=()
+    local new=() working=() waiting=() unstarted=() settled=() unreachable=()
     for f in "$dir"/*.json; do
       [ -e "$f" ] || continue
       name=$(basename "$f" .json)
@@ -358,7 +367,12 @@ cmd_wait() {
       elif [ "$state" = working ]; then
         working+=("$name")
       elif [ -z "$ack" ]; then
-        settled+=("$name: not sent a message yet ($state)")
+        if [ -f "$dir/$name.pending" ]; then
+          unstarted+=("$name")
+          settled+=("$name: waiting before first message ($state); answer startup dialog with: $self answer $name <key...>")
+        else
+          settled+=("$name: not sent a message yet ($state)")
+        fi
       elif [ "$key" != "$ack" ]; then
         new+=("$name"$'\t'"$b"$'\t'"$state"$'\t'"$key"$'\t'"$detail")
       elif [ "$state" = blocked ]; then
@@ -435,7 +449,7 @@ cmd_answer() {
   IFS=$'\t' read -r state key detail < <(observe "$b")
   # A worker without status yet may be behind a dialog that hides it (see start).
   if [ "$state" != blocked ] && ! { [ "$state" = none ] && [ -z "$(ack_of "$name")" ]; }; then
-    die "$name shows no dialog ($state); send messages with: workers.sh send $name \"<message>\""
+    die "$name shows no dialog ($state); send messages with: $self send $name \"<message>\""
   fi
   before=$(screen "$b")
   if [ "$1" = --text ]; then

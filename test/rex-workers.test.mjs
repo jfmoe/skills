@@ -125,7 +125,13 @@ describe('rex-architect workers.sh', { skip: !inRex && 'needs a Rex terminal' },
     assert.equal(started.code, 1);
     assert.match(started.out, /blocked before its first message \(kind=permission msg=trust this folder\)/);
     assert.match(started.out, /Trust this folder\?/, 'the dialog is shown');
-    assert.deepEqual(reports(w.run('wait', '--once', '2').out), []);
+    assert.ok(started.out.includes(`REX_ARCHITECT_DIR=${w.dir} ${WORKERS} answer w1`), 'hint carries registry and script path');
+    const retried = w.start('w1', 'hello', 'trust');
+    assert.equal(retried.code, 1);
+    assert.match(retried.out, /answer w1/, 're-running start at a startup dialog points to answer, not close');
+    const waited = w.run('wait', '--once', '2');
+    assert.deepEqual(reports(waited.out), []);
+    assert.match(waited.out, /answer w1/, 'wait reminds about an unanswered startup dialog');
     assert.match(w.run('send', 'w1', 'hello').out, /is blocked.*answer/);
 
     assert.match(w.run('answer', 'w1', 'enter').out, /w1 answered; first message sent/);
@@ -348,6 +354,7 @@ describe('rex-architect workers.sh', { skip: !inRex && 'needs a Rex terminal' },
     const sent = w.run('send', 'w1', 'hello');
     assert.equal(sent.code, 1);
     assert.match(sent.out, /has ended/);
+    assert.match(sent.out, /read w1.*close w1/);
   });
 
   test('a tab the user closed is reported once, and its name can be reused', () => {
@@ -357,6 +364,9 @@ describe('rex-architect workers.sh', { skip: !inRex && 'needs a Rex terminal' },
     assert.equal(w.start('w1', 'hello').code, 1, 'a live worker name is taken');
     rex('block', 'close', '-s', w.block('w1'), w.block('w1'));
     assert.deepEqual(reports(w.run('wait', '--once', '5').out), ['== w1: gone (the terminal is closed)']);
+    const sent = w.run('send', 'w1', 'hello');
+    assert.equal(sent.code, 1);
+    assert.doesNotMatch(sent.out, /read w1/, 'a closed tab cannot be read');
     assert.deepEqual(reports(w.run('wait', '--once', '2').out), []);
     assert.equal(w.start('w1', 'hello').code, 0);
   });
