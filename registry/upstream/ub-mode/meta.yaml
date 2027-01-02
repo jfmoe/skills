@@ -11,8 +11,8 @@ notes: |
     and route conflicts with the spec or task scope to whoever gave the task.
     The description now triggers on any implementation or code change;
     upstream loaded only on /ub-mode or an explicit request.
-  - Crapper, Dryer, and Mutator became Optional Metrics: off unless the
-    project declares them in docs/agents/quality-gates.md, results are leads,
+  - Crapper, Dryer, and Mutator became Optional Metrics: off unless
+    explicitly requested, results are leads,
     and there is no coverage goal. Upstream's "cover the uncovered" and
     "reduce CRAP by testing" pushed toward tests written for the number.
   - Practice lost Keep a Log, Guard the Context Window, Worktree Cleanup, and

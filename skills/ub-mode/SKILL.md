@@ -109,7 +109,7 @@ When a principle pulls against the spec, or reaches past the scope of your task,
 
 ## Optional Metrics
 
-* Run a metric tool (CRAP score, duplication, mutation testing) only when the project declares it in `docs/agents/quality-gates.md`. No file means no metrics.
+* Run a metric tool (CRAP score, duplication, mutation testing) only when asked.
 * Every result is a lead to investigate. There is no coverage goal.
 * Uncovered code: delete it when nothing in production uses it. Test it only when you can name the bug that would turn the test red.
 * High CRAP: split the function or delete it before considering a test.
